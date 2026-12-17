@@ -10,6 +10,8 @@ echo "locales locales/locales_to_be_generated multiselect en_US.UTF-8 UTF-8" | d
 rm -f "/etc/locale.gen"
 
 apt update -qqy
+# trixie: libconfig11, bookworm: libconfig9
+if apt-cache show libconfig11 >/dev/null 2>&1; then LIBCONFIG=libconfig11; else LIBCONFIG=libconfig9; fi
 apt upgrade -qqy
 apt autoremove -qqy
 apt install -qqy --no-install-recommends \
@@ -18,7 +20,7 @@ apt install -qqy --no-install-recommends \
     curl \
     hostapd \
     iptables \
-    libconfig9 \
+    $LIBCONFIG \
     locales \
     modemmanager \
     netcat-traditional \
