@@ -15,6 +15,7 @@ apt autoremove -qqy
 apt install -qqy --no-install-recommends \
     bridge-utils \
     dnsmasq-base \
+    curl \
     hostapd \
     iptables \
     libconfig9 \
@@ -29,6 +30,7 @@ apt install -qqy --no-install-recommends \
     sudo \
     systemd-timesyncd \
     tzdata \
+    nano \
     wireguard-tools \
     wpasupplicant
 apt clean
@@ -38,3 +40,14 @@ passwd -d root
 
 echo user:1::::/home/user:/bin/bash | newusers
 echo 'user ALL=(ALL:ALL) NOPASSWD: ALL' > /etc/sudoers.d/user
+
+# --- Mokkikayton luotettavuus ---
+# Laitteistovahtikoira: jos ydin tai systemd jumittuu, laite kaynnistyy uudelleen
+mkdir -p /etc/systemd/system.conf.d
+printf '[Manager]\nRuntimeWatchdogSec=30s\nRebootWatchdogSec=2min\n' \
+    > /etc/systemd/system.conf.d/watchdog.conf
+
+# Lokit vain RAM:iin: vahemman eMMC-kirjoituksia ja korruptioriskia sahkokatkossa
+mkdir -p /etc/systemd/journald.conf.d
+printf '[Journal]\nStorage=volatile\nRuntimeMaxUse=16M\n' \
+    > /etc/systemd/journald.conf.d/volatile.conf

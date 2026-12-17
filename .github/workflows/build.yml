@@ -2,10 +2,21 @@ name: Build
 
 on:
   workflow_dispatch:
+    inputs:
+      release:
+        description: 'Debian release'
+        default: 'trixie'
+        type: choice
+        options: [trixie, bookworm]
+
+env:
+  RELEASE: ${{ inputs.release || 'trixie' }}
+  HOST_NAME: mokki-lte
+  KEYRING: /tmp/debian-keyring.gpg
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04
 
     steps:
       - uses: actions/checkout@v4
@@ -15,6 +26,12 @@ jobs:
       - name: Install dependencies
         run: sudo sh -e scripts/install_deps.sh
 
+      - name: Fetch Debian archive keys
+        run: |
+          for k in archive-key-12 release-12 archive-key-13 release-13; do
+            curl -fsSL https://ftp-master.debian.org/keys/$k.asc | gpg --dearmor >> $KEYRING
+          done
+
       - name: Build hyp and aboot firmware
         run: sudo sh -e scripts/build_hyp_aboot.sh
 
@@ -22,7 +39,7 @@ jobs:
         run: sudo sh -e scripts/extract_fw.sh
 
       - name: Create rootfs
-        run: sudo sh -e scripts/debootstrap.sh
+        run: sudo -E sh -e scripts/debootstrap.sh
 
       - name: Build gadget-tool
         run: sudo sh -e scripts/build_gt.sh
@@ -33,5 +50,5 @@ jobs:
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: openstick-debian
+          name: openstick-${{ env.RELEASE }}-jz0145-v41
           path: files/*
