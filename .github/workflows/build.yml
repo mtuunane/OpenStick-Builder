@@ -28,6 +28,7 @@ jobs:
 
       - name: Fetch Debian archive keys
         run: |
+          [ -e /usr/share/debootstrap/scripts/$RELEASE ] || sudo ln -s sid /usr/share/debootstrap/scripts/$RELEASE
           for k in archive-key-12 release-12 archive-key-13 release-13; do
             curl -fsSL https://ftp-master.debian.org/keys/$k.asc | gpg --dearmor >> $KEYRING
           done
