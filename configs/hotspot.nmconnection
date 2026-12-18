@@ -12,6 +12,8 @@ ssid=Openstick
 [wifi-security]
 group=ccmp;
 key-mgmt=wpa-psk
+# wcn36xx ei tue PMF:aa AP-tilassa (trixie NM oletus)
+pmf=1
 pairwise=ccmp;
 proto=rsn;
 psk=openstick
