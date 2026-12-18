@@ -17,6 +17,7 @@ apt autoremove -qqy
 apt install -qqy --no-install-recommends \
     bridge-utils \
     dnsmasq-base \
+    ca-certificates \
     curl \
     hostapd \
     iptables \
